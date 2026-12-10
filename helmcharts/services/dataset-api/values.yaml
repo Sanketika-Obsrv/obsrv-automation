@@ -202,8 +202,8 @@ env:
   ## Dataset list API: limits for the health and metrics shown on the Datasets page
   dataset_list_deadline_ms: "20000"
   dataset_list_cache_ttl_ms: "30000"
-  dataset_list_total_events_lookback_days: "30"
   dataset_list_prometheus_concurrency: "5"
+  dataset_list_max_metrics_ids: "50"
   health_check_timeout_ms: "10000"
   postgres_pool_max: "2"
   postgres_pool_min: "1"
