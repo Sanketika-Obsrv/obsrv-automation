@@ -200,9 +200,10 @@ env:
   default_query_time_period: "7" # In Days, For any metrics the default query time period is 7 days in the druid
 
   ## Dataset list API: limits for the health and metrics shown on the Datasets page. Read by dataset-api releases with
-  ## the issue-tracker#277 dataset list changes (2.1.2 on 2.1.x; not in 2.2.0).
+  ## the issue-tracker#277 dataset list changes (2.1.2 on 2.1.x; not in 2.2.0 or 2.3.0).
   ## Unset values use the API's defaults (shown); uncomment to override. Keep values quoted
-  ## (ConfigMap data must be strings); with --set use --set-string.
+  ## (ConfigMap data must be strings); with --set use --set-string. An invalid or below-minimum
+  ## value falls back to the default without a warning.
   # dataset_list_deadline_ms: "20000"
   # dataset_list_cache_ttl_ms: "30000"
   # dataset_list_prometheus_concurrency: "5"
