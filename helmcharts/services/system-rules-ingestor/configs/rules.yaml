@@ -785,7 +785,7 @@
   severity: critical
 
 - name: "[PERSISTENT VOLUMES]: Storage volume resize request not processed by autoscaler"
-  query: count(kube_persistentvolumeclaim_info) - min(volume_autoscaler_num_valid_pvcs)
+  query: count((kube_persistentvolumeclaim_resource_requests_storage_bytes * on(namespace, persistentvolumeclaim) group_left(volumename) kube_persistentvolumeclaim_info) > on(volumename) label_replace(kube_persistentvolume_capacity_bytes, "volumename", "$1", "persistentvolume", "(.*)")) or vector(0)
   operator: gt
   threshold: [0]
   category: "Storage"
