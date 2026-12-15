@@ -687,7 +687,7 @@
   severity: warning
 
 - name: "[VALKEY]: Detected higher memory usage than expected."
-  query: sum(sum_over_time(redis_memory_used_bytes[$__range]) / sum_over_time(redis_memory_max_bytes[$__range])) * 100
+  query: max(container_memory_working_set_bytes{container="valkey"} / on(namespace, pod, container) kube_pod_container_resource_limits{resource="memory", container="valkey"}) * 100
   operator: gt
   threshold: [80]
   category: "Processing"
