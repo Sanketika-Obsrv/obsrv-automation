@@ -308,9 +308,9 @@
   severity: warning
 
 - name: "[KAFKA]: System has restarted. May Affect Ingestion."
-  query: kube_pod_container_status_restarts_total{container="kafka",pod="kafka-0"}
+  query: max(increase(kube_pod_container_status_restarts_total{container="kafka",pod="kafka-0"}[1h])) or vector(0)
   operator: gt
-  threshold: [3]
+  threshold: [0]
   category: "Infra"
   frequency: 5m
   interval: 5m
@@ -322,9 +322,9 @@
   severity: critical
 
 - name: "[DRUID HISTORICALS]: System has Restarted. May Affect Querying."
-  query: kube_pod_container_status_restarts_total{container="druid-raw-historicals"}
+  query: max(increase(kube_pod_container_status_restarts_total{container="druid-raw-historicals"}[1h])) or vector(0)
   operator: gt
-  threshold: [3]
+  threshold: [0]
   category: "Infra"
   frequency: 5m
   interval: 5m
@@ -336,9 +336,9 @@
   severity: critical
 
 - name: "[DRUID INDEXER]: System has Restarted. May Affect Querying."
-  query: kube_pod_container_status_restarts_total{container="druid-raw-indexers"}
+  query: max(increase(kube_pod_container_status_restarts_total{container="druid-raw-indexers"}[1h])) or vector(0)
   operator: gt
-  threshold: [3]
+  threshold: [0]
   category: "Infra"
   frequency: 5m
   interval: 5m
@@ -350,9 +350,9 @@
   severity: critical
 
 - name: "[DRUID OVERLORD]: System has Restarted. May Affect Querying."
-  query: kube_pod_container_status_restarts_total{container="druid-raw-overlords"}
+  query: max(increase(kube_pod_container_status_restarts_total{container="druid-raw-overlords"}[1h])) or vector(0)
   operator: gt
-  threshold: [3]
+  threshold: [0]
   category: "Infra"
   frequency: 5m
   interval: 5m
@@ -364,9 +364,9 @@
   severity: critical
 
 - name: "[DRUID BROKER]: System has Restarted. May Affect Querying."
-  query: kube_pod_container_status_restarts_total{container="druid-raw-brokers"}
+  query: max(increase(kube_pod_container_status_restarts_total{container="druid-raw-brokers"}[1h])) or vector(0)
   operator: gt
-  threshold: [3]
+  threshold: [0]
   category: "Infra"
   frequency: 5m
   interval: 5m
@@ -379,9 +379,9 @@
 
 
 - name: "[DRUID CORDINATOR]: System has Restarted. May Affect Querying."
-  query: kube_pod_container_status_restarts_total{container="druid-raw-coordinators"}
+  query: max(increase(kube_pod_container_status_restarts_total{container="druid-raw-coordinators"}[1h])) or vector(0)
   operator: gt
-  threshold: [3]
+  threshold: [0]
   category: "Infra"
   frequency: 5m
   interval: 5m
@@ -393,9 +393,9 @@
   severity: critical
 
 - name: "[API SERVICE]: System has restarted. May Affect API Availability."
-  query: kube_pod_container_status_restarts_total{container="dataset-api"}
+  query: max(increase(kube_pod_container_status_restarts_total{container="dataset-api"}[1h])) or vector(0)
   operator: gt
-  threshold: [3]
+  threshold: [0]
   category: "Infra"
   frequency: 5m
   interval: 5m
@@ -407,9 +407,9 @@
   severity: critical
 
 - name: "[PROMETHEUS]: System has restarted. May Affect Monitoring."
-  query: kube_pod_container_status_restarts_total{container="prometheus"}
+  query: max(increase(kube_pod_container_status_restarts_total{container="prometheus"}[1h])) or vector(0)
   operator: gt
-  threshold: [3]
+  threshold: [0]
   category: "Infra"
   frequency: 5m
   interval: 5m
@@ -421,9 +421,9 @@
   severity: critical
 
 - name: "[GRAFANA]: System has restarted. May Affect Monitoring."
-  query: kube_pod_container_status_restarts_total{container="grafana"}
+  query: max(increase(kube_pod_container_status_restarts_total{container="grafana"}[1h])) or vector(0)
   operator: gt
-  threshold: [3]
+  threshold: [0]
   category: "Infra"
   frequency: 5m
   interval: 5m
@@ -435,9 +435,9 @@
   severity: critical
 
 - name: "[LOKI]: System has restarted. May Affect Monitoring."
-  query: max(kube_pod_container_status_restarts_total{container="loki"})
+  query: max(increase(kube_pod_container_status_restarts_total{container="loki"}[1h])) or vector(0)
   operator: gt
-  threshold: [3]  
+  threshold: [0]
   category: "Infra"
   frequency: 5m
   interval: 5m
@@ -449,9 +449,9 @@
   severity: critical
 
 - name: "[POSTGRES]: System has restarted. May Affect Database Connectivity."
-  query: kube_pod_container_status_restarts_total{container="postgresql"}
+  query: max(increase(kube_pod_container_status_restarts_total{container="postgresql"}[1h])) or vector(0)
   operator: gt
-  threshold: [3]
+  threshold: [0]
   category: "Infra"
   frequency: 5m
   interval: 5m
@@ -463,9 +463,9 @@
   severity: critical
 
 - name: "[VALKEY]: System has restarted. May affect data enrichment"
-  query: max(kube_pod_container_status_restarts_total{container="valkey", pod=~"valkey-(dedup|denorm)-primary-0"})
+  query: max(increase(kube_pod_container_status_restarts_total{container="valkey", pod=~"valkey-(dedup|denorm)-primary-0"}[1h])) or vector(0)
   operator: gt
-  threshold: [3]
+  threshold: [0]
   category: "Infra"
   frequency: 5m
   interval: 5m
@@ -477,9 +477,9 @@
   severity: critical
 
 - name: "[UNIFIED PIPELINE]: System has restarted. May Affect Dataset."
-  query: max(kube_pod_container_status_restarts_total{container=~"(unified-pipeline-jobmanager|unified-pipeline-taskmanager)"})
+  query: max(increase(kube_pod_container_status_restarts_total{container=~"(unified-pipeline-jobmanager|unified-pipeline-taskmanager)"}[1h])) or vector(0)
   operator: gt
-  threshold: [3]
+  threshold: [0]
   category: "Infra"
   frequency: 5m
   interval: 5m
@@ -491,9 +491,9 @@
   severity: critical
 
 - name: "[CACHE INDEXER]: System has restarted. May Affect Monitoring."
-  query: max(kube_pod_container_status_restarts_total{container=~"(cache-indexer-jobmanager|cache-indexer-taskmanager)"})
+  query: max(increase(kube_pod_container_status_restarts_total{container=~"(cache-indexer-jobmanager|cache-indexer-taskmanager)"}[1h])) or vector(0)
   operator: gt
-  threshold: [3]
+  threshold: [0]
   category: "Infra"
   frequency: 5m
   interval: 5m
@@ -505,9 +505,9 @@
   severity: critical
 
 - name: "[SECOR]: System has restarted. May Affect Services."
-  query: max(kube_pod_container_status_restarts_total{container=~"(unique-backup-secor|ingest-backup-secor|transform-backup-secor|failed-backup-secor|raw-backup-secor|denorm-backup-secor)"})
+  query: max(increase(kube_pod_container_status_restarts_total{container=~"(unique-backup-secor|ingest-backup-secor|transform-backup-secor|failed-backup-secor|raw-backup-secor|denorm-backup-secor)"}[1h])) or vector(0)
   operator: gt
-  threshold: [3]
+  threshold: [0]
   category: "Infra"
   frequency: 5m
   interval: 5m
@@ -519,9 +519,9 @@
   severity: critical
 
 - name: "[WEB CONSOLE]: System has restarted. May Affect Data Analytics View in Web Console."
-  query: kube_pod_container_status_restarts_total{container="management-console"}
+  query: max(increase(kube_pod_container_status_restarts_total{container="management-console"}[1h])) or vector(0)
   operator: gt
-  threshold: [3]
+  threshold: [0]
   category: "Infra"
   frequency: 5m
   interval: 5m
@@ -533,9 +533,9 @@
   severity: critical
 
 - name: "[PROMTAIL]: System has restarted. May Affect Log Ingestion."
-  query: max(kube_pod_container_status_restarts_total{container="promtail"})
+  query: max(increase(kube_pod_container_status_restarts_total{container="promtail"}[1h])) or vector(0)
   operator: gt
-  threshold: [3]
+  threshold: [0]
   category: "Infra"
   frequency: 5m
   interval: 5m
@@ -547,9 +547,9 @@
   severity: critical
 
 - name: "[KEYCLOAK]: System has restarted. May Affect User Authentication and Login Flow"
-  query: kube_pod_container_status_restarts_total{container="keycloak"}
+  query: max(increase(kube_pod_container_status_restarts_total{container="keycloak"}[1h])) or vector(0)
   operator: gt
-  threshold: [3]
+  threshold: [0]
   category: "Infra"
   frequency: 5m
   interval: 5m
@@ -561,9 +561,9 @@
   severity: critical
 
 - name: "[SUPERSET]: System has restarted. May Affect Superset Dashboard Access."
-  query: kube_pod_container_status_restarts_total{container="superset"}
+  query: max(increase(kube_pod_container_status_restarts_total{container="superset"}[1h])) or vector(0)
   operator: gt
-  threshold: [3]
+  threshold: [0]
   category: "Infra"
   frequency: 5m
   interval: 5m
@@ -575,9 +575,9 @@
   severity: critical
 
 - name: "[S3 EXPORTER]: System has restarted. May Affect Monitoring."
-  query: kube_pod_container_status_restarts_total{container="s3-exporter"}
+  query: max(increase(kube_pod_container_status_restarts_total{container="s3-exporter"}[1h])) or vector(0)
   operator: gt
-  threshold: [3]
+  threshold: [0]
   category: "Infra"
   frequency: 5m
   interval: 5m
@@ -589,9 +589,9 @@
   severity: critical
 
 - name: "[MANAGEMENT API]: System has restarted. May Affect dataset management."
-  query: kube_pod_container_status_restarts_total{container="management-api"}
+  query: max(increase(kube_pod_container_status_restarts_total{container="management-api"}[1h])) or vector(0)
   operator: gt
-  threshold: [3]
+  threshold: [0]
   category: "Infra"
   frequency: 5m
   interval: 5m
@@ -603,9 +603,9 @@
   severity: critical
 
 - name: "[VELERO]: System has restarted. May Affect cluster backup."
-  query: kube_pod_container_status_restarts_total{container="velero"}
+  query: max(increase(kube_pod_container_status_restarts_total{container="velero"}[1h])) or vector(0)
   operator: gt
-  threshold: [3]
+  threshold: [0]
   category: "Infra"
   frequency: 5m
   interval: 5m
@@ -617,9 +617,9 @@
   severity: critical
 
 - name: "[VOLUME AUTOSCALER]: System has restarted. Automatic Volume Scaling May Be Disrupted."
-  query: kube_pod_container_status_restarts_total{container="volume-autoscaler"}
+  query: max(increase(kube_pod_container_status_restarts_total{container="volume-autoscaler"}[1h])) or vector(0)
   operator: gt
-  threshold: [3]
+  threshold: [0]
   category: "Infra"
   frequency: 5m
   interval: 5m
@@ -631,9 +631,9 @@
   severity: critical
 
 - name: "[SYSTEM RULES INGESTOR]: System has restarted. May Affect System Health"
-  query: kube_pod_container_status_restarts_total{container="system-rules-ingestor"}
+  query: max(increase(kube_pod_container_status_restarts_total{container="system-rules-ingestor"}[1h])) or vector(0)
   operator: gt
-  threshold: [3]
+  threshold: [0]
   category: "Infra"
   frequency: 5m
   interval: 5m
@@ -645,9 +645,9 @@
   severity: critical
 
 - name: "[POSTGRES MIGRATION]: System has restarted. May Affect dataset management."
-  query: kube_pod_container_status_restarts_total{container="postgresql-migration"}
+  query: max(increase(kube_pod_container_status_restarts_total{container="postgresql-migration"}[1h])) or vector(0)
   operator: gt
-  threshold: [3]
+  threshold: [0]
   category: "Infra"
   frequency: 5m
   interval: 5m
