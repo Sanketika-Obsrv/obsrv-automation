@@ -115,6 +115,25 @@ COMPOSE_PROFILES=druid,flink,metrics \
 - Creating a dataset from the console without object storage needs a console with `FILE_UPLOAD_ENABLED` (obsrv-web-console#192); the XS file sets it to `false`.
 - Needs Docker Compose v2.24.4 or later (`!override`).
 
+### XS with master data and connectors
+
+Add the `masterdata`, `connector-kafka` and `connector-postgres` profiles and `docker-compose.connectors.yaml`. Give Docker **6 CPU and 10 GB** (2 CPU and 4 GB more than XS).
+
+```bash
+COMPOSE_PROFILES=druid,flink,metrics,masterdata,connector-kafka,connector-postgres \
+  docker compose -f docker-compose.yaml -f docker-compose.xs.yaml -f docker-compose.connectors.yaml up -d
+```
+
+| Profile | Services | Memory (measured, idle) |
+|---|---|---|
+| `masterdata` | cache-indexer job manager and task manager | about 0.9 GiB |
+| `connector-kafka` | Kafka connector job manager, task manager, submit | about 0.95 GiB |
+| `connector-postgres` | JDBC connector runner (Spark, runs every 2 minutes) | about 40 MiB between runs |
+
+- `connector-register` registers the Kafka and PostgreSQL connectors through command-api from their GitHub releases, so no cloud storage is needed.
+- After a dataset with a connector is published, the connector picks it up within 30 seconds (Kafka) or 2 minutes (PostgreSQL).
+- After publishing a master dataset, restart `cache-indexer-jobmanager` and `cache-indexer-taskmanager`; the job only finds master-data topics when it starts.
+
 ## Endpoints
 
 | | |
