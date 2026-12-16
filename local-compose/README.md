@@ -102,6 +102,19 @@ envelope is **not** the same for the two dataset types, and getting it wrong
 fails every record with an error that points somewhere else. See
 [Master datasets](#master-datasets-the-event-shape-is-not-the-same-as-an-event-datasets).
 
+## Size XS
+
+`docker-compose.xs.yaml` runs the smallest install: no Keycloak, no master data (Valkey denorm stays: the Flink pipeline connects to it at startup). Measured at about 4.6 GiB in use; give Docker at least 4 CPU and 6 GB.
+
+```bash
+COMPOSE_PROFILES=druid,flink,metrics \
+  docker compose -f docker-compose.yaml -f docker-compose.xs.yaml up -d
+```
+
+- The console uses its built-in login (`obsrv_admin`, same password). Keycloak is not started; `scripts/sample-dataset.sh` still logs in through Keycloak, so it does not work on XS.
+- Creating a dataset from the console without object storage needs a console with `FILE_UPLOAD_ENABLED` (obsrv-web-console#192); the XS file sets it to `false`.
+- Needs Docker Compose v2.24.4 or later (`!override`).
+
 ## Endpoints
 
 | | |
