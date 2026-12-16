@@ -36,9 +36,9 @@ services:
       CONNECTOR_PACKAGES: >-
         kafka-connector-2.0.0.tar.gz=https://github.com/Sanketika-Obsrv/kafka-connector/releases/download/2.2.0/kafka-connector-2.0.0.tar.gz
         jdbc-connector.tar.gz=https://github.com/Sanketika-Obsrv/jdbc-connector/releases/download/1.0.0/jdbc-connector.tar.gz
-    entrypoint: ["/bin/sh", "/scripts/register-connectors.sh"]
+    entrypoint: ["/bin/sh", "/scripts/connector-register.sh"]
     volumes:
-      - ./config/connectors/register-connectors.sh:/scripts/register-connectors.sh:ro
+      - ./config/connectors/connector-register.sh:/scripts/connector-register.sh:ro
     restart: on-failure
 
   kafka-connector-jobmanager:
@@ -85,7 +85,7 @@ services:
         condition: service_started
       connector-register:
         condition: service_completed_successfully
-    entrypoint: ["python3", "-u", "/scripts/submit-flink-connector.py"]
+    entrypoint: ["python3", "-u", "/scripts/flink-connector-submit.py"]
     environment:
       <<: *connector-env
       CONNECTOR_ID: kafka-connector-2.0.0
@@ -94,7 +94,7 @@ services:
       CONNECTOR_PACKAGE_URL: https://github.com/Sanketika-Obsrv/kafka-connector/releases/download/2.2.0/kafka-connector-2.0.0.tar.gz
       FLINK_JOBMANAGER: kafka-connector-jobmanager:8081
     volumes:
-      - ./config/connectors/submit-flink-connector.py:/scripts/submit-flink-connector.py:ro
+      - ./config/connectors/flink-connector-submit.py:/scripts/flink-connector-submit.py:ro
       - ./config/connectors/connectors-scala-config.conf:/data/flink/conf/connectors-scala-config.conf:ro
       - kafka-connector-packages:/data/connectors
 
@@ -109,7 +109,7 @@ services:
     depends_on:
       connector-register:
         condition: service_completed_successfully
-    entrypoint: ["/bin/sh", "-c", "pip install -q psycopg2-binary requests && exec python3 -u /scripts/run-spark-connector.py"]
+    entrypoint: ["/bin/sh", "-c", "pip install -q psycopg2-binary requests && exec python3 -u /scripts/spark-connector-runner.py"]
     environment:
       <<: *connector-env
       CONNECTOR_IDS: postgres-connector-1.0.0,mysql-connector-1.0.0
@@ -119,7 +119,7 @@ services:
       CONNECTOR_PACKAGE_URL: https://github.com/Sanketika-Obsrv/jdbc-connector/releases/download/1.0.0/jdbc-connector.tar.gz
       CONNECTOR_INTERVAL_SECONDS: "120"
     volumes:
-      - ./config/connectors/run-spark-connector.py:/scripts/run-spark-connector.py:ro
+      - ./config/connectors/spark-connector-runner.py:/scripts/spark-connector-runner.py:ro
       - ./config/connectors/connectors-scala-config.conf:/data/conf/connectors-scala-config.conf:ro
       - jdbc-connector-packages:/data/connectors
 
