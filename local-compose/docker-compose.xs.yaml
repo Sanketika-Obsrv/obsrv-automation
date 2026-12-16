@@ -1,0 +1,36 @@
+# Size XS: the quickstart without Keycloak or master data.
+#
+#   COMPOSE_PROFILES=druid,flink,metrics \
+#     docker compose -f docker-compose.yaml -f docker-compose.xs.yaml up -d
+#
+# The console uses its built-in login (obsrv_admin, same password), and
+# creates datasets without uploading the sample file (needs a console with
+# FILE_UPLOAD_ENABLED, obsrv-web-console#192). Needs Compose v2.24.4+ (!override).
+services:
+  keycloak: { profiles: ["keycloak"] }
+  keycloak-init: { profiles: ["keycloak"] }
+  oauth-admin-sync: { profiles: ["keycloak"] }
+
+  web-console:
+    environment:
+      AUTHENTICATION_TYPE: basic
+      FILE_UPLOAD_ENABLED: "false"
+    depends_on: !override
+      dataset-api:
+        condition: service_healthy
+
+  dataset-api:
+    depends_on: !override
+      flyway:
+        condition: service_completed_successfully
+      kafka:
+        condition: service_healthy
+
+  nginx:
+    depends_on: !override
+      web-console:
+        condition: service_healthy
+      dataset-api:
+        condition: service_healthy
+    volumes: !override
+      - ./config/nginx-xs.conf:/etc/nginx/nginx.conf:ro

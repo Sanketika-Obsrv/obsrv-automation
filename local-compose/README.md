@@ -9,6 +9,7 @@ Kubernetes, the reason is in a comment next to it.
 | I want to… | Go to |
 |---|---|
 | Get it running | [1. Prerequisites](#1-prerequisites) → [2. Setup](#2-setup) |
+| Install size XS, add master data or connectors | [Size XS guide](docs/size-xs.md) |
 | Understand what the pieces are | [3. Components](#3-components) |
 | Know how fast it is | [4. Performance](#4-performance) |
 | Measure it myself | [5. Running the benchmarks](#5-running-the-benchmarks) |
@@ -101,6 +102,10 @@ merely populated. Read the script before writing your own producer: the event
 envelope is **not** the same for the two dataset types, and getting it wrong
 fails every record with an error that points somewhere else. See
 [Master datasets](#master-datasets-the-event-shape-is-not-the-same-as-an-event-datasets).
+
+## Size XS
+
+To run the smallest install (no Keycloak, no master data), or XS with master data and the Kafka and PostgreSQL connectors, follow **[the size XS guide](docs/size-xs.md)**.
 
 ## Endpoints
 
