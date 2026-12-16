@@ -98,5 +98,31 @@ services:
       - ./config/connectors/connectors-scala-config.conf:/data/flink/conf/connectors-scala-config.conf:ro
       - kafka-connector-packages:/data/connectors
 
+  # PostgreSQL / MySQL (JDBC) connector: a Spark batch job, run in local mode on a schedule.
+  jdbc-connector-runner:
+    image: apache/spark:3.5.1-python3
+    container_name: obsrv-jdbc-connector-runner
+    profiles: [connector-postgres]
+    restart: unless-stopped
+    networks: [obsrv]
+    user: "0:0"
+    depends_on:
+      connector-register:
+        condition: service_completed_successfully
+    entrypoint: ["/bin/sh", "-c", "pip install -q psycopg2-binary requests && exec python3 -u /scripts/run-spark-connector.py"]
+    environment:
+      <<: *connector-env
+      CONNECTOR_IDS: postgres-connector-1.0.0,mysql-connector-1.0.0
+      CONNECTOR_SOURCE: jdbc-connector-1.0.0
+      CONNECTOR_MAIN_PROGRAM: jdbc-connector-1.0.0.jar
+      CONNECTOR_MAIN_CLASS: org.sunbird.obsrv.connector.JDBCConnector
+      CONNECTOR_PACKAGE_URL: https://github.com/Sanketika-Obsrv/jdbc-connector/releases/download/1.0.0/jdbc-connector.tar.gz
+      CONNECTOR_INTERVAL_SECONDS: "120"
+    volumes:
+      - ./config/connectors/run-spark-connector.py:/scripts/run-spark-connector.py:ro
+      - ./config/connectors/connectors-scala-config.conf:/data/conf/connectors-scala-config.conf:ro
+      - jdbc-connector-packages:/data/connectors
+
 volumes:
   kafka-connector-packages:
+  jdbc-connector-packages:
