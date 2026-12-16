@@ -25,7 +25,7 @@ services:
   connector-register:
     image: alpine/curl:8.12.1
     container_name: obsrv-connector-register
-    profiles: [connector-kafka]
+    profiles: [connector-kafka, connector-postgres]
     networks: [obsrv]
     depends_on:
       command-api:
@@ -35,6 +35,7 @@ services:
     environment:
       CONNECTOR_PACKAGES: >-
         kafka-connector-2.0.0.tar.gz=https://github.com/Sanketika-Obsrv/kafka-connector/releases/download/2.2.0/kafka-connector-2.0.0.tar.gz
+        jdbc-connector.tar.gz=https://github.com/Sanketika-Obsrv/jdbc-connector/releases/download/1.0.0/jdbc-connector.tar.gz
     entrypoint: ["/bin/sh", "/scripts/register-connectors.sh"]
     volumes:
       - ./config/connectors/register-connectors.sh:/scripts/register-connectors.sh:ro
