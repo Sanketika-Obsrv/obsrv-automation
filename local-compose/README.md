@@ -9,6 +9,7 @@ Kubernetes, the reason is in a comment next to it.
 | I want to… | Go to |
 |---|---|
 | Get it running | [1. Prerequisites](#1-prerequisites) → [2. Setup](#2-setup) |
+| Install size XS, add master data or connectors | [Size XS guide](docs/size-xs.md) |
 | Understand what the pieces are | [3. Components](#3-components) |
 | Know how fast it is | [4. Performance](#4-performance) |
 | Measure it myself | [5. Running the benchmarks](#5-running-the-benchmarks) |
@@ -104,35 +105,7 @@ fails every record with an error that points somewhere else. See
 
 ## Size XS
 
-`docker-compose.xs.yaml` runs the smallest install: no Keycloak, no master data (Valkey denorm stays: the Flink pipeline connects to it at startup). Measured at about 4.6 GiB in use; give Docker at least 4 CPU and 6 GB.
-
-```bash
-COMPOSE_PROFILES=druid,flink,metrics \
-  docker compose -f docker-compose.yaml -f docker-compose.xs.yaml up -d
-```
-
-- The console uses its built-in login (`obsrv_admin`, same password). Keycloak is not started; `scripts/sample-dataset.sh` still logs in through Keycloak, so it does not work on XS.
-- Creating a dataset from the console without object storage needs a console with `FILE_UPLOAD_ENABLED` (obsrv-web-console#192); the XS file sets it to `false`.
-- Needs Docker Compose v2.24.4 or later (`!override`).
-
-### XS with master data and connectors
-
-Add the `masterdata`, `connector-kafka` and `connector-postgres` profiles and `docker-compose.connectors.yaml`. Give Docker **6 CPU and 10 GB** (2 CPU and 4 GB more than XS).
-
-```bash
-COMPOSE_PROFILES=druid,flink,metrics,masterdata,connector-kafka,connector-postgres \
-  docker compose -f docker-compose.yaml -f docker-compose.xs.yaml -f docker-compose.connectors.yaml up -d
-```
-
-| Profile | Services | Memory (measured, idle) |
-|---|---|---|
-| `masterdata` | cache-indexer job manager and task manager | about 0.9 GiB |
-| `connector-kafka` | Kafka connector job manager, task manager, submit | about 0.95 GiB |
-| `connector-postgres` | JDBC connector runner (Spark, runs every 2 minutes) | about 40 MiB between runs |
-
-- `connector-register` registers the Kafka and PostgreSQL connectors through command-api from their GitHub releases, so no cloud storage is needed.
-- After a dataset with a connector is published, the connector picks it up within 30 seconds (Kafka) or 2 minutes (PostgreSQL).
-- After publishing a master dataset, restart `cache-indexer-jobmanager` and `cache-indexer-taskmanager`; the job only finds master-data topics when it starts.
+To run the smallest install (no Keycloak, no master data), or XS with master data and the Kafka and PostgreSQL connectors, follow **[the size XS guide](docs/size-xs.md)**.
 
 ## Endpoints
 
