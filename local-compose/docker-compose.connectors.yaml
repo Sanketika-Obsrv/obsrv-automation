@@ -1,0 +1,101 @@
+# Connectors for size S, one profile per connector:
+#
+#   COMPOSE_PROFILES=druid,flink,metrics,connector-kafka \
+#     docker compose -f docker-compose.yaml -f docker-compose.xs.yaml -f docker-compose.connectors.yaml up -d
+#
+# connector-register registers the connector packages through command-api (it downloads
+# them from the GitHub release, so no cloud storage). After a dataset with the connector
+# is published, the submit container picks up the Live connector instance within 30 s.
+
+x-connector-env: &connector-env
+  # Local defaults, the same values docker-compose.yaml gives postgres and dataset-api.
+  POSTGRES_PASSWORD: postgres
+  OBSRV_ENCRYPTION_KEY: strong_encryption_key_to_encrypt
+
+x-kafka-connector-flink: &kafka-connector-flink
+  image: sanketikahub/flink-connectors:2.2.0
+  profiles: [connector-kafka]
+  restart: unless-stopped
+  networks: [obsrv]
+  # Job manager and task manager read the connector config too (as on Kubernetes).
+  volumes:
+    - ./config/connectors/connectors-scala-config.conf:/data/flink/conf/connectors-scala-config.conf:ro
+
+services:
+  connector-register:
+    image: alpine/curl:8.12.1
+    container_name: obsrv-connector-register
+    profiles: [connector-kafka]
+    networks: [obsrv]
+    depends_on:
+      command-api:
+        condition: service_started
+      flyway:
+        condition: service_completed_successfully
+    environment:
+      CONNECTOR_PACKAGES: >-
+        kafka-connector-2.0.0.tar.gz=https://github.com/Sanketika-Obsrv/kafka-connector/releases/download/2.2.0/kafka-connector-2.0.0.tar.gz
+    entrypoint: ["/bin/sh", "/scripts/register-connectors.sh"]
+    volumes:
+      - ./config/connectors/register-connectors.sh:/scripts/register-connectors.sh:ro
+    restart: on-failure
+
+  kafka-connector-jobmanager:
+    <<: *kafka-connector-flink
+    container_name: obsrv-kafka-connector-jobmanager
+    command: ["jobmanager"]
+    environment:
+      <<: *connector-env
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: kafka-connector-jobmanager
+        jobmanager.bind-host: 0.0.0.0
+        jobmanager.memory.process.size: 768m
+        parallelism.default: 1
+        heartbeat.timeout: 8000
+        heartbeat.interval: 5000
+        state.savepoints.dir: file:///tmp
+
+  kafka-connector-taskmanager:
+    <<: *kafka-connector-flink
+    container_name: obsrv-kafka-connector-taskmanager
+    command: ["taskmanager"]
+    depends_on:
+      kafka-connector-jobmanager:
+        condition: service_started
+    environment:
+      <<: *connector-env
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: kafka-connector-jobmanager
+        taskmanager.bind-host: 0.0.0.0
+        taskmanager.memory.process.size: 1024m
+        taskmanager.numberOfTaskSlots: 4
+        taskmanager.memory.network.fraction: 0.1
+        heartbeat.timeout: 8000
+        heartbeat.interval: 5000
+        web.submit.enable: false
+
+  kafka-connector-submit:
+    <<: *kafka-connector-flink
+    container_name: obsrv-kafka-connector-submit
+    # The package volume is created root-owned; the image's flink user can't write to it.
+    user: "0:0"
+    depends_on:
+      kafka-connector-jobmanager:
+        condition: service_started
+      connector-register:
+        condition: service_completed_successfully
+    entrypoint: ["python3", "-u", "/scripts/submit-flink-connector.py"]
+    environment:
+      <<: *connector-env
+      CONNECTOR_ID: kafka-connector-2.0.0
+      CONNECTOR_SOURCE: kafka-connector-2.0.0
+      CONNECTOR_MAIN_PROGRAM: kafka-connector-2.0.0.jar
+      CONNECTOR_PACKAGE_URL: https://github.com/Sanketika-Obsrv/kafka-connector/releases/download/2.2.0/kafka-connector-2.0.0.tar.gz
+      FLINK_JOBMANAGER: kafka-connector-jobmanager:8081
+    volumes:
+      - ./config/connectors/submit-flink-connector.py:/scripts/submit-flink-connector.py:ro
+      - ./config/connectors/connectors-scala-config.conf:/data/flink/conf/connectors-scala-config.conf:ro
+      - kafka-connector-packages:/data/connectors
+
+volumes:
+  kafka-connector-packages:
