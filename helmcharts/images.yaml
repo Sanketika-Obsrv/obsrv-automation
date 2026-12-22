@@ -453,7 +453,7 @@ images: &images
   keycloak: &keycloak
     registry: dhi.io
     repository: keycloak
-    tag: "26.8.2-debian13"
+    tag: "26.8.3-debian13"
     digest: ""
 
   keycloakConfigCli: &keycloakConfigCli
