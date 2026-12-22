@@ -341,15 +341,15 @@ images: &images
     digest: ""
 
   keycloak: &keycloak
-    registry: docker.io
-    repository:  sanketikahub/keycloak
-    tag: "2.1.12"
+    registry: dhi.io
+    repository: keycloak
+    tag: "26.8.3-debian13"
     digest: ""
 
   keycloakConfigCli: &keycloakConfigCli
     registry: docker.io
     repository: sanketikahub/keycloak-config-cli
-    tag: "2.1.12"
+    tag: "2.2.0"
 
   hms: &hms
     # registry: ""
