@@ -22,7 +22,7 @@ images: &images
   command-api: &command-api
     registry: sanketikahub
     repository: obsrv-command-service
-    tag: "2.2.0"
+    tag: "2.3.0"
     digest: ""
 
   # dataset-api: #open source
@@ -34,7 +34,7 @@ images: &images
   dataset-api: &dataset-api # registry: ""
     registry: sanketikahub
     repository: obsrv-api-service
-    tag: "2.2.0"
+    tag: "2.3.0"
     digest: ""
 
   config-api: &config-api # registry: ""
@@ -45,7 +45,7 @@ images: &images
   web-console: &web-console
     registry: sanketikahub
     repository: "obsrv-web-console"
-    tag: "2.2.0"
+    tag: "2.3.0"
     digest: ""
 
   ## PIPELINE ENTERPRISE
@@ -238,7 +238,7 @@ images: &images
   system-rules-ingestor: &system-rules-ingestor # registry: ""
     registry: sanketikahub
     repository: "system-rules-ingestor"
-    tag: "2.2.0"
+    tag: "2.3.0"
     digest: ""
 
   loki: &loki
