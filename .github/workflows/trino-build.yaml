@@ -1,0 +1,44 @@
+name: Build and Push Trino Image
+run-name: Build trino image ${{ inputs.image_version || github.ref_name }}
+permissions:
+  contents: read
+on:
+  workflow_dispatch:
+    inputs:
+      image_version:
+        description: "trino image tag to publish (e.g. 2.1.14)"
+        required: true
+        type: string
+  push:
+    tags:
+      - "trino-*"
+
+jobs:
+  build-trino-image:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # A pushed tag "trino-<version>" publishes image tag "<version>".
+      - name: Resolve image tag
+        id: tag
+        env:
+          INPUT_VERSION: ${{ inputs.image_version }}
+          REF_NAME: ${{ github.ref_name }}
+        run: echo "value=${INPUT_VERSION:-${REF_NAME#trino-}}" >> "$GITHUB_OUTPUT"
+
+      - name: Login to docker hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build docker image and push
+        uses: docker/build-push-action@v5
+        with:
+          context: ./Dockerfiles/trino
+          file: ./Dockerfiles/trino/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ vars.DOCKERHUB_USERNAME }}/trino:${{ steps.tag.outputs.value }}
