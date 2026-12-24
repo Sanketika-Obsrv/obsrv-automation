@@ -360,7 +360,7 @@ images: &images
   trino: &trino
     registry: "docker.io"
     repository: sanketikahub/trino
-    tag: "483-hudi-1.2.1"
+    tag: "2.1.11"
     digest: ""
 
   promitor-agent-scraper: &promitor-agent-scraper
