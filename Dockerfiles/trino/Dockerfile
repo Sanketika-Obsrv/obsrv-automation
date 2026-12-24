@@ -10,7 +10,7 @@ ARG TRINO_VERSION
 WORKDIR /build
 COPY pom.xml .
 COPY src ./src
-RUN mvn -B -q clean package -DskipTests \
+RUN mvn -B -q clean package -DskipTests -Dmaven.gitcommitid.skip=true \
  && test -d target/trino-hudi-${TRINO_VERSION} \
  && cp -r target/trino-hudi-${TRINO_VERSION} /hudi-plugin
 
