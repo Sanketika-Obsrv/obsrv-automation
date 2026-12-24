@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Collects Hudi's Trino connector (org.apache.hudi:hudi-trino) and its runtime dependencies into one
-     plugin folder. Jars that Trino provides to every plugin (trino-spi and friends) are "provided" scope
-     in hudi-trino and are not copied. -->
+     plugin folder, leaving out the jars Trino provides to every plugin. -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
@@ -36,6 +35,8 @@
             <configuration>
               <outputDirectory>${project.build.directory}/hudi-plugin</outputDirectory>
               <includeScope>runtime</includeScope>
+              <!-- Trino gives these to every plugin from its own classpath; a plugin must not bundle them. -->
+              <excludeArtifactIds>trino-spi,slice,jackson-annotations,opentelemetry-api,opentelemetry-api-incubator,opentelemetry-context,jol-core</excludeArtifactIds>
             </configuration>
           </execution>
         </executions>
