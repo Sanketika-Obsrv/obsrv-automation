@@ -443,8 +443,28 @@ primary:
   ##
   customStartupProbe: {}
   ## @param primary.lifecycleHooks for the PostgreSQL Primary container to automate configuration before or after startup
+  ## DHI: the image's entrypoint does not run /docker-entrypoint-initdb.d, so run those scripts once here.
   ##
-  lifecycleHooks: {}
+  lifecycleHooks:
+    postStart:
+      exec:
+        command:
+          - /bin/bash
+          - -c
+          - |
+            marker="$PGDATA/.initdb-scripts-done"
+            [ -f "$marker" ] && exit 0
+            export PGPASSWORD="$POSTGRES_PASSWORD"
+            for i in $(seq 1 90); do
+              psql -h /tmp -U postgres -d postgres -tAc 'SELECT 1' >/dev/null 2>&1 && break
+              sleep 2
+            done
+            psql -h /tmp -U postgres -d postgres -tAc 'SELECT 1' >/dev/null 2>&1 || exit 0
+            for f in /docker-entrypoint-initdb.d/*.sql; do
+              [ -f "$f" ] && psql -h /tmp -U postgres -d postgres -f "$f"
+            done
+            touch "$marker"
+            exit 0
   ## PostgreSQL Primary resource requests and limits
   ## ref: https://kubernetes.io/docs/user-guide/compute-resources/
   ## @param primary.resources.limits The resources limits for the PostgreSQL Primary containers
