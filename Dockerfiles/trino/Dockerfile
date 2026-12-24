@@ -8,6 +8,11 @@ WORKDIR /build
 COPY pom.xml .
 RUN mvn -B -q package \
  && test -n "$(ls target/hudi-plugin/hudi-trino-*.jar)"
+# The published hudi-trino jar has no META-INF/services entry, so Trino cannot discover the plugin.
+RUN mkdir -p svc/META-INF/services \
+ && echo "io.trino.plugin.hudi.HudiPlugin" > svc/META-INF/services/io.trino.spi.Plugin \
+ && jar cf target/hudi-plugin/hudi-trino-plugin-service.jar -C svc . \
+ && ! ls target/hudi-plugin | grep -E '^trino-spi-'
 
 FROM trinodb/trino:${TRINO_VERSION}
 USER root
