@@ -467,11 +467,11 @@ images: &images
     digest: ""
 
   trino: &trino
-    # DHI: -compat variant REQUIRED (minimal 483-debian13 lacks the hudi connector; compat bundles
-    # hudi/hive/iceberg/delta-lake). Version bumped 476 -> 483 (DHI's available trino line).
-    registry: "dhi.io"
-    repository: trino
-    tag: "484-debian13-compat"
+    # Trino 483 with Hudi's hudi-trino connector (reads Hudi 1.x archived timelines) and patched JDK 25.0.5.1.
+    # Built from Dockerfiles/trino.
+    registry: "docker.io"
+    repository: sanketikahub/trino
+    tag: "2.3.0"
     digest: ""
 
   promitor-agent-scraper: &promitor-agent-scraper
