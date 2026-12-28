@@ -14,8 +14,14 @@ RUN mvn -B -q clean package -DskipTests -Dmaven.gitcommitid.skip=true \
  && test -d target/trino-hudi-${TRINO_VERSION} \
  && cp -r target/trino-hudi-${TRINO_VERSION} /hudi-plugin
 
+FROM public.ecr.aws/docker/library/eclipse-temurin:25.0.5.1_2-jdk AS jdk
+
 FROM trinodb/trino:${TRINO_VERSION}
 USER root
-RUN rm -rf /usr/lib/trino/plugin/hudi
+# Trino 483 ships JDK 25.0.3; patched Temurin 25.0.5.1 replaces it (CVE-2026-114938, Java4Shell).
+RUN rm -rf /usr/lib/jvm/jdk-25.0.3+9 /usr/lib/trino/plugin/hudi
+COPY --from=jdk /opt/java/openjdk /usr/lib/jvm/temurin/jdk-25
+ENV JAVA_HOME=/usr/lib/jvm/temurin/jdk-25 \
+    PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/lib/jvm/temurin/jdk-25/bin
 COPY --from=plugin --chown=trino:trino /hudi-plugin/ /usr/lib/trino/plugin/hudi/
 USER trino
