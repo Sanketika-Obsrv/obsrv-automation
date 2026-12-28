@@ -468,7 +468,7 @@ images: &images
 
   trino: &trino
     # Trino 483 with Hudi's hudi-trino connector (reads Hudi 1.x archived timelines) and patched JDK 25.0.5.1.
-    # Built from Dockerfiles/trino (main).
+    # Built from Dockerfiles/trino.
     registry: "docker.io"
     repository: sanketikahub/trino
     tag: "2.2.1"
