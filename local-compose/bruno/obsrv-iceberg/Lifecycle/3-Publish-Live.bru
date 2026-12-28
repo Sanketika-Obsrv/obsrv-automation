@@ -1,0 +1,35 @@
+meta {
+  name: 3 Status -> Live
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{api}}/v2/datasets/status-transition
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+  Content-Type: application/json
+}
+
+script:pre-request {
+  req.setBody({ ...req.getBody(), ts: new Date().toISOString().replace(/\.\d+Z$/, "+00:00") });
+}
+
+body:json {
+  {
+    "id": "api.datasets.status-transition",
+    "ver": "v2",
+    "ts": "replaced-by-pre-request-script",
+    "params": { "msgid": "bruno" },
+    "request": { "dataset_id": "{{dataset_id}}", "status": "Live" }
+  }
+}
+
+docs {
+  The transition that writes the datasource row. After this, check Inspect >
+  Datasource type -- it should read 'iceberg'.
+}

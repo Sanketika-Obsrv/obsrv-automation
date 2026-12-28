@@ -1,0 +1,41 @@
+meta {
+  name: 1 Query the Iceberg table (Trino)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{trino}}/v1/statement
+  body: text
+  auth: none
+}
+
+headers {
+  X-Trino-User: obsrv
+  X-Trino-Catalog: lakehouse
+  X-Trino-Schema: obsrv
+  Content-Type: text/plain
+}
+
+body:text {
+  SELECT order_id, amount, obsrv_sync_date, obsrv_kafka_offset FROM orders_events ORDER BY order_id
+}
+
+script:post-response {
+  if (res.body?.nextUri) {
+    bru.setEnvVar("trino_next", res.body.nextUri);
+  }
+}
+
+docs {
+  Trino's REST API returns results across several hops. The first response is
+  usually just a queryId plus a nextUri; run "2 Follow Trino result" until
+  "data" appears.
+
+  The table name is <dataset_id>_events, from the datasource_ref the API
+  generates -- not the dataset id on its own.
+
+  Quicker for ad hoc checks:
+    docker exec obsrv-trino trino --catalog lakehouse --schema obsrv \
+      --execute "SELECT * FROM orders_events"
+}

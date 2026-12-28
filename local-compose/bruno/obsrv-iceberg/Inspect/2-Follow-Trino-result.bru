@@ -1,0 +1,20 @@
+meta {
+  name: 2 Follow Trino result
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{trino_next}}
+  body: none
+  auth: none
+}
+
+script:post-response {
+  if (res.body?.nextUri) { bru.setEnvVar("trino_next", res.body.nextUri); }
+}
+
+docs {
+  Repeat until the response carries a "data" array, or "stats.state" is
+  FINISHED with no nextUri.
+}

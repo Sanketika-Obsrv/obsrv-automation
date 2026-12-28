@@ -1,0 +1,24 @@
+meta {
+  name: 4 Dataset status and config
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{api}}/v2/datasets/read/{{dataset_id}}?fields=status,dataset_config,router_config,entry_topic
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+}
+
+docs {
+  Confirms status Live, and that router_config.topic equals the dataset id --
+  the writer refuses to start unless those match.
+
+  To see the datasource row the publish created:
+    docker exec obsrv-postgres psql -U obsrv -d obsrv -tAc \
+      "SELECT id, type, status FROM datasources WHERE dataset_id='orders';"
+}

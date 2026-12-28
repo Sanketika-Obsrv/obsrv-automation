@@ -1,0 +1,6 @@
+{
+  "version": "1",
+  "name": "Obsrv Iceberg end-to-end",
+  "type": "collection",
+  "ignore": ["node_modules", ".git"]
+}

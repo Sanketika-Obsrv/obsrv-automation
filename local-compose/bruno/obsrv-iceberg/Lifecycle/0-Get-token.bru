@@ -1,0 +1,26 @@
+meta {
+  name: 0 Get token
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{keycloak}}
+  body: formUrlEncoded
+  auth: none
+}
+
+body:form-urlencoded {
+  grant_type: password
+  client_id: obsrv-console
+  username: {{kc_user}}
+  password: {{kc_pass}}
+}
+
+script:post-response {
+  bru.setEnvVar("token", res.body.access_token);
+}
+
+docs {
+  Run first. Stores the bearer token every other request uses.
+}

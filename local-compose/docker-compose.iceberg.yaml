@@ -1,0 +1,100 @@
+# Iceberg overlay for the Obsrv local stack.
+#
+#   docker compose -f docker-compose.yaml -f docker-compose.iceberg.yaml up -d
+#
+# Adds only what the Iceberg path needs on top of the normal stack:
+#   garage  S3-compatible storage for the table files
+#   trino   query layer over the Iceberg tables
+#
+# The catalog is NOT a separate service. It is a set of tables in the Postgres
+# this stack already runs, through Iceberg's JDBC catalog -- the same catalog
+# the iceberg-writer end-to-end tests use.
+#
+# dataset-api is overridden with a locally built image that can create an
+# 'iceberg' datasource (DataSourceType + lakehouse_format), which the published
+# 2.1.0 image cannot.
+
+services:
+
+  dataset-api:
+    image: obsrv-api-service:iceberg
+    pull_policy: never
+    # The base stack pins linux/amd64 because the published image is amd64-only.
+    # This one is built locally for the host architecture, so run it natively
+    # rather than under emulation.
+    platform: linux/arm64
+    environment:
+      # The base stack ships lake_house disabled because its lakehouse leg is
+      # Hudi, which this overlay does not run. Iceberg uses the same gate.
+      storage_types: '{"lake_house":true,"realtime_store":true}'
+      # The base stack sets cloud_storage_provider=aws but leaves
+      # cloud_storage_config unset, so the console's sample-data upload fails
+      # with FILES_GENERATE_URL_FAILURE ("Cannot read properties of undefined
+      # (reading 'config')"). Point it at Garage, which already speaks S3.
+      cloud_storage_config: '{"identity":"GK1212121212121212121212121212121212","credential":"3434343434343434343434343434343434343434343434343434343434343434","region":"us-east-1","endpoint":"http://garage:3900","s3ForcePathStyle":true}'
+    # The base stack's healthcheck is CMD-SHELL wget, but this image is a
+    # shell-less DHI runtime with no /bin/sh and no wget. Use node's own net
+    # module, which is what the image's own Dockerfile healthcheck does.
+    healthcheck:
+      test: ["CMD", "node", "-e", "var s=require('net').connect(3000,'127.0.0.1');s.on('connect',function(){s.end();process.exit(0)});s.on('error',function(){process.exit(1)})"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 18
+
+  web-console:
+    image: obsrv-web-console:iceberg
+    pull_policy: never
+    platform: linux/arm64
+    environment:
+      # Without lake_house true the console hides the Data Lakehouse checkbox
+      # entirely, so the table-format picker never renders.
+      STORAGE_TYPES: '{"lake_house":true,"realtime_store":true}'
+    # Shell-less DHI runtime: the base stack's CMD-SHELL healthcheck cannot run.
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3000/metrics',function(r){process.exit(r.statusCode===200?0:1)}).on('error',function(){process.exit(1)})"]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+      retries: 18
+
+  garage:
+    image: dxflrs/garage:v2.6.0
+    container_name: obsrv-garage
+    restart: unless-stopped
+    networks: [obsrv]
+    command: ["/garage", "server", "--single-node", "--default-bucket"]
+    environment:
+      GARAGE_RPC_SECRET: "1111111111111111111111111111111111111111111111111111111111111111"
+      GARAGE_DEFAULT_BUCKET: obsrv-lakehouse
+      GARAGE_DEFAULT_ACCESS_KEY: "GK1212121212121212121212121212121212"
+      GARAGE_DEFAULT_SECRET_KEY: "3434343434343434343434343434343434343434343434343434343434343434"
+    volumes:
+      - ./config/garage.toml:/etc/garage.toml:ro
+      - garage-data:/var/lib/garage
+    ports:
+      - "3900:3900"
+      - "3903:3903"
+    healthcheck:
+      test: ["CMD", "/garage", "status"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  trino:
+    image: trinodb/trino:483
+    container_name: obsrv-trino
+    restart: unless-stopped
+    networks: [obsrv]
+    depends_on:
+      garage:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./config/trino-iceberg:/etc/trino/catalog:ro
+    ports:
+      - "8090:8080"
+
+volumes:
+  garage-data:

@@ -1,0 +1,69 @@
+meta {
+  name: 1 Create dataset (iceberg)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{api}}/v2/datasets/create
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+  Content-Type: application/json
+}
+
+script:pre-request {
+  req.setBody({ ...req.getBody(), ts: new Date().toISOString().replace(/\.\d+Z$/, "+00:00") });
+}
+
+body:json {
+  {
+    "id": "api.datasets.create",
+    "ver": "v2",
+    "ts": "replaced-by-pre-request-script",
+    "params": { "msgid": "bruno" },
+    "request": {
+      "dataset_id": "{{dataset_id}}",
+      "name": "{{dataset_id}}",
+      "type": "event",
+      "data_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "order_id": { "type": "string",  "arrival_format": "text",   "data_type": "string" },
+          "amount":   { "type": "integer", "arrival_format": "number", "data_type": "integer" },
+          "ets":      { "type": "integer", "arrival_format": "number", "data_type": "epoch" }
+        },
+        "additionalProperties": true
+      },
+      "dataset_config": {
+        "indexing_config": {
+          "olap_store_enabled": false,
+          "lakehouse_enabled": true,
+          "lakehouse_format": "iceberg",
+          "cache_enabled": false
+        },
+        "keys_config": { "data_key": "order_id", "timestamp_key": "ets" },
+        "file_upload_path": []
+      },
+      "validation_config": { "validate": true, "mode": "Strict" },
+      "dedup_config": { "drop_duplicates": false, "dedup_key": "order_id" },
+      "denorm_config": { "denorm_fields": [] },
+      "transformations_config": [],
+      "connectors_config": [],
+      "tags": [],
+      "sample_data": {}
+    }
+  }
+}
+
+docs {
+  lakehouse_format "iceberg" is the field added to obsrv-api-service. With
+  olap_store_enabled false, publish creates only an iceberg datasource.
+
+  drop_duplicates false plus a dedup_key is what makes the writer accept
+  updates; the API derives accept_updates from those two.
+}

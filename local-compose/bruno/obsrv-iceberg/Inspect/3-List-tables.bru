@@ -1,0 +1,26 @@
+meta {
+  name: 3 List Iceberg tables
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{trino}}/v1/statement
+  body: text
+  auth: none
+}
+
+headers {
+  X-Trino-User: obsrv
+  X-Trino-Catalog: lakehouse
+  X-Trino-Schema: obsrv
+  Content-Type: text/plain
+}
+
+body:text {
+  SHOW TABLES
+}
+
+script:post-response {
+  if (res.body?.nextUri) { bru.setEnvVar("trino_next", res.body.nextUri); }
+}

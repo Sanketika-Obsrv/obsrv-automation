@@ -1,0 +1,45 @@
+meta {
+  name: 1 Ingest one event
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{api}}/v2/data/in/{{dataset_id}}
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+  Content-Type: application/json
+}
+
+script:pre-request {
+  const b = req.getBody();
+  b.ts = new Date().toISOString().replace(/\.\d+Z$/, "+00:00");
+  b.params.msgid = "bruno-" + Date.now();
+  b.data.ets = Date.now();
+  b.data.order_id = "o" + Date.now();
+  req.setBody(b);
+}
+
+body:json {
+  {
+    "id": "api.data.in",
+    "ver": "v2",
+    "ts": "replaced-by-pre-request-script",
+    "params": { "msgid": "bruno" },
+    "data": { "order_id": "o1", "amount": 100, "ets": 0 }
+  }
+}
+
+docs {
+  "data" sits at the TOP level, not inside "request" -- unlike every dataset
+  management call. A nested {"event": [...]} is rejected by the router with
+  ERR_ROUTER_1019 "timestamp key is missing", which points at the wrong thing.
+
+  The pre-request script stamps a fresh order_id and ets on every run.
+
+  Allow ~60s after ingesting: the writer commits on a 30s checkpoint.
+}

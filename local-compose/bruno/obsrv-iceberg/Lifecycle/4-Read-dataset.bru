@@ -1,0 +1,26 @@
+meta {
+  name: 4 Read dataset (gets version_key)
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{api}}/v2/datasets/read/{{dataset_id}}?mode=edit&fields=version_key,status,dataset_config
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+}
+
+script:post-response {
+  if (res.body?.result?.version_key) {
+    bru.setEnvVar("version_key", res.body.result.version_key);
+  }
+}
+
+docs {
+  mode=edit is required to get a version_key. The update request needs it and
+  this stores it automatically.
+}

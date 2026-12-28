@@ -1,0 +1,36 @@
+meta {
+  name: 2 Status -> ReadyToPublish
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{api}}/v2/datasets/status-transition
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+  Content-Type: application/json
+}
+
+script:pre-request {
+  req.setBody({ ...req.getBody(), ts: new Date().toISOString().replace(/\.\d+Z$/, "+00:00") });
+}
+
+body:json {
+  {
+    "id": "api.datasets.status-transition",
+    "ver": "v2",
+    "ts": "replaced-by-pre-request-script",
+    "params": { "msgid": "bruno" },
+    "request": { "dataset_id": "{{dataset_id}}", "status": "ReadyToPublish" }
+  }
+}
+
+docs {
+  Validates the draft. Note: this transition merges defaults over the draft and
+  its customizer only preserves booleans, so any non-boolean config default
+  would overwrite your value here.
+}

@@ -1,0 +1,57 @@
+meta {
+  name: 5 Update - add a field
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{api}}/v2/datasets/update
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+  Content-Type: application/json
+}
+
+script:pre-request {
+  req.setBody({ ...req.getBody(), ts: new Date().toISOString().replace(/\.\d+Z$/, "+00:00") });
+}
+
+body:json {
+  {
+    "id": "api.datasets.update",
+    "ver": "v2",
+    "ts": "replaced-by-pre-request-script",
+    "params": { "msgid": "bruno" },
+    "request": {
+      "dataset_id": "{{dataset_id}}",
+      "version_key": "{{version_key}}",
+      "data_schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "order_id": { "type": "string",  "arrival_format": "text",   "data_type": "string" },
+          "amount":   { "type": "integer", "arrival_format": "number", "data_type": "integer" },
+          "ets":      { "type": "integer", "arrival_format": "number", "data_type": "epoch" },
+          "discount": { "type": "integer", "arrival_format": "number", "data_type": "integer" }
+        },
+        "additionalProperties": true
+      }
+    }
+  }
+}
+
+docs {
+  Run "4 Read dataset" first -- it stores the version_key this needs.
+
+  This adds one optional field, the Evolve step from the dataset lifecycle.
+  Then re-run 2 and 3 to republish, and restart the iceberg-writer.
+
+  THE WRITER WILL FAIL TO START:
+    IllegalArgumentException: Field discount not found in source schema
+
+  It takes every other dataset in the job down with it, and the message names
+  neither the dataset nor the table. See SCHEMA-CHANGE-FINDING.md.
+}

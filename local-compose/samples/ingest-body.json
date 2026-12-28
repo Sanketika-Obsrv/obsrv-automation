@@ -1,0 +1,14 @@
+{
+  "id": "api.data.in",
+  "ver": "v2",
+  "ts": "2026-12-22T00:00:00+00:00",
+  "params": {
+    "msgid": "manual"
+  },
+  "data": {
+    "order_id": "ord1",
+    "amount": 150,
+    "discount": 10,
+    "ets": 1797938986673
+  }
+}

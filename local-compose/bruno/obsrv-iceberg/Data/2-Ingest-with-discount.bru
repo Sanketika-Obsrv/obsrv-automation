@@ -1,0 +1,39 @@
+meta {
+  name: 2 Ingest with the new field
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{api}}/v2/data/in/{{dataset_id}}
+  body: json
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+  Content-Type: application/json
+}
+
+script:pre-request {
+  const b = req.getBody();
+  b.ts = new Date().toISOString().replace(/\.\d+Z$/, "+00:00");
+  b.params.msgid = "bruno-" + Date.now();
+  b.data.ets = Date.now();
+  b.data.order_id = "d" + Date.now();
+  req.setBody(b);
+}
+
+body:json {
+  {
+    "id": "api.data.in",
+    "ver": "v2",
+    "ts": "replaced-by-pre-request-script",
+    "params": { "msgid": "bruno" },
+    "data": { "order_id": "d1", "amount": 500, "discount": 50, "ets": 0 }
+  }
+}
+
+docs {
+  Use after the update in Lifecycle 5, once the writer accepts the new schema.
+}
