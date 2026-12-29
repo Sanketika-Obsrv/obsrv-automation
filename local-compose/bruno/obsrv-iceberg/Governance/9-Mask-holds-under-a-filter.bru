@@ -1,0 +1,38 @@
+meta {
+  name: 9 The mask holds under a filter
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{trino}}/v1/statement
+  body: text
+  auth: none
+}
+
+headers {
+  X-Trino-User: analyst
+  X-Trino-Catalog: uc
+  X-Trino-Schema: lakehouse
+  Content-Type: text/plain
+}
+
+body:text {
+  SELECT count(*) FROM citizens WHERE aadhaar_number LIKE '2345%'
+}
+
+script:post-response {
+  if (res.body?.nextUri) {
+    bru.setEnvVar("trino_next", res.body.nextUri);
+  }
+}
+
+docs {
+  The question everyone asks: can you not just filter your way to the value?
+
+  No. Expect 0. The mask is applied when the column is read, so the predicate
+  sees '***', never the real Aadhaar. The same holds for copying it out --
+  CREATE TABLE AS SELECT writes the masked value.
+
+  Run it as dpo and the count is 1, which proves the row is really there.
+}

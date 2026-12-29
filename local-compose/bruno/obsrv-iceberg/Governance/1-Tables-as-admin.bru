@@ -1,0 +1,26 @@
+meta {
+  name: 1 Tables an admin can reach
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{unity}}/api/2.1/unity-catalog/tables?catalog_name=obsrv&schema_name=lakehouse
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{uc_admin}}
+}
+
+docs {
+  The baseline: every table in the schema, including salaries.
+
+  Compare with requests 2 and 3, which ask the same question as two
+  principals who hold different grants. What matters is not the count --
+  the schema accumulates tables -- but that salaries appears here and in
+  neither of the others.
+
+  Copy table_id for citizens from the response; request 5 needs it.
+}

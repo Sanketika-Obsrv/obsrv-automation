@@ -1,0 +1,40 @@
+meta {
+  name: 8 Column masking, as the analyst
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{trino}}/v1/statement
+  body: text
+  auth: none
+}
+
+headers {
+  X-Trino-User: analyst
+  X-Trino-Catalog: uc
+  X-Trino-Schema: lakehouse
+  Content-Type: text/plain
+}
+
+body:text {
+  SELECT citizen_id, full_name, aadhaar_number, district FROM citizens
+}
+
+script:post-response {
+  if (res.body?.nextUri) {
+    bru.setEnvVar("trino_next", res.body.nextUri);
+  }
+}
+
+docs {
+  The second layer. Unity decides which tables; Trino decides which columns.
+
+  Follow with "2 Follow Trino result" from the Inspect folder until data
+  appears. Expect the name and Aadhaar redacted:
+
+    "C1","***","XXXX XXXX 0124","Bengaluru"
+
+  Change X-Trino-User to dpo and the same query returns the real values.
+  The rules live at /etc/trino/rules.json inside the container.
+}

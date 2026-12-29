@@ -1,0 +1,21 @@
+meta {
+  name: 2 Tables the analyst can reach
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{unity}}/api/2.1/unity-catalog/tables?catalog_name=obsrv&schema_name=lakehouse
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{uc_analyst}}
+}
+
+docs {
+  The analyst holds SELECT on citizens and district_stats, nothing on
+  salaries. Expect two tables, and no mention of salaries at all -- the
+  listing is filtered, not just the read.
+}

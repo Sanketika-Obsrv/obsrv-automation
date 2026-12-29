@@ -1,0 +1,28 @@
+meta {
+  name: 7 Who holds what on a table
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{unity}}/api/2.1/unity-catalog/permissions/table/obsrv.lakehouse.citizens
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{uc_admin}}
+}
+
+docs {
+  The grants themselves. Expect analyst with SELECT.
+
+  To change them, the CLI is easier than the API:
+
+    AT=$(docker exec obsrv-unity sh -c './bin/uc-admin-token' | tail -1)
+    docker exec obsrv-unity ./bin/uc --auth_token "$AT" permission create \
+      --securable_type table --name obsrv.lakehouse.citizens \
+      --privilege SELECT --principal intern@obsrv.in
+
+  Re-run request 3 afterwards and the intern sees citizens too.
+}

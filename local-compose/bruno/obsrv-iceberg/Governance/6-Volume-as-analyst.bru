@@ -1,0 +1,26 @@
+meta {
+  name: 6 Volumes, governed file storage
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{unity}}/api/2.1/unity-catalog/volumes?catalog_name=obsrv&schema_name=lakehouse
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{uc_analyst}}
+}
+
+docs {
+  A volume is a registered file location -- PDFs, images, audio -- governed
+  like a table, with its own READ VOLUME and WRITE VOLUME privileges.
+
+  The analyst holds READ VOLUME on citizen_docs, the intern holds nothing.
+  Expect one volume here and an empty list for {{uc_intern}}.
+
+  This is the piece OpenMetadata has no equivalent for: it can catalogue
+  files, it cannot gate them.
+}

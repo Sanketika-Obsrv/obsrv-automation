@@ -1,0 +1,19 @@
+meta {
+  name: 3 Tables the intern can reach
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{unity}}/api/2.1/unity-catalog/tables?catalog_name=obsrv&schema_name=lakehouse
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{uc_intern}}
+}
+
+docs {
+  The intern holds SELECT on district_stats only. Expect one table.
+}

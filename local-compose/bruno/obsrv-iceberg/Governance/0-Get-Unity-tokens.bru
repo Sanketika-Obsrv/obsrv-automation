@@ -1,0 +1,43 @@
+meta {
+  name: 0 Get Unity Catalog tokens
+  type: http
+  seq: 0
+}
+
+get {
+  url: {{unity}}/api/2.1/unity-catalog/catalogs
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{uc_admin}}
+}
+
+docs {
+  Unity Catalog only accepts tokens it issued itself: AuthDecorator rejects
+  anything whose issuer is not "internal", so a Keycloak token cannot be used
+  directly and there is no HTTP call here that will mint one.
+
+  Set the three environment variables first, then run everything else:
+
+    # admin
+    docker exec obsrv-unity sh -c './bin/uc-admin-token' | tail -1
+
+    # analyst and intern -- exchange a Keycloak id_token for a Unity one
+    for U in analyst intern; do
+      IDT=$(docker exec obsrv-trino curl -s -X POST \
+        http://keycloak:8080/auth/realms/uc/protocol/openid-connect/token \
+        -d grant_type=password -d client_id=unity-catalog \
+        -d client_secret=unity-secret -d "username=$U@obsrv.in" \
+        -d 'password=Pass@12345' -d scope=openid \
+        | python3 -c 'import sys,json;print(json.load(sys.stdin)["id_token"])')
+      echo "$U:"
+      docker exec obsrv-unity sh -c "./bin/uc auth login --identity_token '$IDT' --output json" | tail -1
+    done
+
+  Paste them into uc_admin, uc_analyst and uc_intern. They last 24 hours.
+
+  This request itself is the smoke test: 200 and a catalog list means the
+  admin token is good.
+}
